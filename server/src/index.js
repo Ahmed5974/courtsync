@@ -66,8 +66,13 @@ cron.schedule("*/15 * * * *", () => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, async () => {
-  console.log(`CourtSync API running on http://localhost:${PORT}`);
-  await runSync();
-  console.log(`[CourtSync] Initial sync done: ${cachedSlots.length} slots cached.`);
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`CourtSync API running on port ${PORT}`);
+  runSync()
+    .then(() => {
+      console.log(`[CourtSync] Initial sync done: ${cachedSlots.length} slots cached.`);
+    })
+    .catch((err) => {
+      console.error("[CourtSync] Initial sync failed:", err);
+    });
 });

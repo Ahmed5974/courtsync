@@ -13,7 +13,7 @@ import {
   RefreshControl,
 } from "react-native";
 
-const API_BASE = "http://localhost:3000";
+const API_BASE = "https://courtsync-api.onrender.com";
 
 const getDateOffset = (days) => {
   const d = new Date();

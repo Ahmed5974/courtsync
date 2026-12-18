@@ -29,7 +29,7 @@ const DATE_FILTERS = [
 ];
 
 const TIME_WINDOWS = ["All", "Evening (5–9 PM)", "Late Night (9 PM–1 AM)"];
-const AREA_FILTERS = ["All", "DHA Phase 8", "DHA Phase 6", "DHA Phase 2", "Clifton", "PECHS", "Gulshan-e-Johar"];
+const AREA_FILTERS = ["All", "DHA Phase 5", "Korangi", "Scheme 33", "Clifton", "PECHS", "Gulshan-e-Iqbal"];
 const TIER_FILTERS = ["All", "PlayPro", "Partner API"];
 const PRICE_FILTERS = [
   { label: "Any Price", max: 999999 },
@@ -57,7 +57,7 @@ export default function App() {
   const [error, setError] = useState(null);
 
   const [query, setQuery] = useState("");
-  const [selectedDate, setSelectedDate] = useState("All");
+  const [selectedDate, setSelectedDate] = useState(getDateOffset(0));
   const [selectedTime, setSelectedTime] = useState("All");
   const [selectedArea, setSelectedArea] = useState("All");
   const [selectedTier, setSelectedTier] = useState("All");
@@ -72,7 +72,7 @@ export default function App() {
       setSlots(data.slots || []);
       setDirectory(data.directory || []);
     } catch (err) {
-      setError("Could not reach CourtSync backend. Make sure `node src\\index.js` is running.");
+      setError("Could not reach CourtSync server. It may be waking up—try refreshing in 30 seconds.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -148,7 +148,7 @@ export default function App() {
         <Text style={styles.kicker}>KARACHI PADEL AGGREGATOR</Text>
         <Text style={styles.title}>CourtSync</Text>
         <Text style={styles.subtitle}>
-          {groupedVenues.length} venues • {slots.length} total slots synced
+          {new Set(groupedVenues.map((v) => v.venueName)).size} venues • {slots.length} total slots synced
         </Text>
       </View>
 

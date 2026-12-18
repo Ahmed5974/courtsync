@@ -202,4 +202,16 @@ export default function App() {
 
         {/* Area Filter */}
         <Text style={styles.filterLabel}>Area</Text>
-        <ScrollView
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow}>
+          {AREA_FILTERS.map((area) => (
+            <TouchableOpacity
+              key={area}
+              style={[styles.chip, selectedArea === area && styles.chipActive]}
+              onPress={() => setSelectedArea(area)}
+            >
+              <Text style={[styles.chipText, selectedArea === area && styles.chipTextActive]}>
+                {area}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>

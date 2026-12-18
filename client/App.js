@@ -215,3 +215,210 @@ export default function App() {
             </TouchableOpacity>
           ))}
         </ScrollView>
+
+        {/* Max Price Filter */}
+        <Text style={styles.filterLabel}>Max Price</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow}>
+          {PRICE_FILTERS.map((pf) => (
+            <TouchableOpacity
+              key={pf.label}
+              style={[styles.chip, maxPrice === pf.max && styles.chipActive]}
+              onPress={() => setMaxPrice(pf.max)}
+            >
+              <Text style={[styles.chipText, maxPrice === pf.max && styles.chipTextActive]}>
+                {pf.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {loading && <ActivityIndicator size="large" color="#1C6E7D" style={{ marginTop: 30 }} />}
+        {error && (
+          <View style={styles.errorBox}>
+            <Text style={styles.errorText}>{error}</Text>
+          </View>
+        )}
+
+        {!loading && !error && (
+          <>
+            <Text style={styles.sectionTitle}>
+              Matching Venues ({new Set(groupedVenues.map((v) => v.venueName)).size})
+            </Text>
+
+            {groupedVenues.length === 0 ? (
+              <Text style={styles.emptyText}>No courts match your filters.</Text>
+            ) : (
+              groupedVenues.map((venue) => (
+                <View key={venue.key} style={styles.card}>
+                  <View style={styles.cardTop}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.venueName}>{venue.venueName}</Text>
+                      <Text style={styles.venueMeta}>
+                        {venue.area} • {venue.date}
+                      </Text>
+                    </View>
+                    <View style={styles.priceBadge}>
+                      <Text style={styles.priceText}>
+                        {venue.pricePkr > 0
+                          ? `PKR ${venue.pricePkr.toLocaleString()}`
+                          : "Check Rate"}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.badgesRow}>
+                    <View style={styles.tierBadge}>
+                      <Text style={styles.tierText}>{venue.sourceTier}</Text>
+                    </View>
+                    {venue.membersOnly && (
+                      <View style={styles.memberBadge}>
+                        <Text style={styles.memberText}>Members' Club Rules</Text>
+                      </View>
+                    )}
+                  </View>
+
+                  {/* Grouped Time Slot Pills */}
+                  <View style={styles.timesGrid}>
+                    {venue.times.map((t) => (
+                      <TouchableOpacity
+                        key={t}
+                        style={styles.timePill}
+                        onPress={() => Linking.openURL(venue.bookingUrl)}
+                      >
+                        <Text style={styles.timePillText}>{t}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+
+                  <View style={styles.cardFooter}>
+                    <Text style={styles.syncText}>
+                      Synced {formatTimeAgo(venue.lastSyncedAt)}
+                    </Text>
+                    <TouchableOpacity
+                      style={styles.bookBtn}
+                      onPress={() => Linking.openURL(venue.bookingUrl)}
+                    >
+                      <Text style={styles.bookBtnText}>Book on Source →</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ))
+            )}
+
+            {directory.length > 0 && (
+              <>
+                <Text style={[styles.sectionTitle, { marginTop: 24 }]}>
+                  More Karachi Padel Venues (Directory)
+                </Text>
+                {directory.map((v, i) => (
+                  <View key={i} style={styles.dirCard}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.dirName}>{v.name}</Text>
+                      <Text style={styles.venueMeta}>{v.area} • {v.sourceTier}</Text>
+                    </View>
+                    <TouchableOpacity
+                      style={styles.dirBtn}
+                      onPress={() => Linking.openURL(v.bookingUrl)}
+                    >
+                      <Text style={styles.dirBtnText}>Open Link</Text>
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </>
+            )}
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#F2F5F8" },
+  header: { backgroundColor: "#0F2537", padding: 20, paddingTop: 28 },
+  kicker: { color: "#7EC8D9", fontSize: 11, fontWeight: "700", letterSpacing: 1 },
+  title: { color: "#FFFFFF", fontSize: 28, fontWeight: "800", marginTop: 2 },
+  subtitle: { color: "#C5D4E2", fontSize: 13, marginTop: 4 },
+  body: { padding: 16, maxWidth: 850, width: "100%", alignSelf: "center" },
+  searchInput: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 14,
+    borderWidth: 1,
+    borderColor: "#D6E0E8",
+    marginBottom: 12,
+  },
+  filterLabel: { fontSize: 12, fontWeight: "700", color: "#4A5D6E", marginBottom: 6 },
+  chipRow: { flexDirection: "row", marginBottom: 10 },
+  chip: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#CBD6E2",
+    borderRadius: 20,
+    paddingHorizontal: 13,
+    paddingVertical: 6,
+    marginRight: 8,
+  },
+  chipActive: { backgroundColor: "#1C6E7D", borderColor: "#1C6E7D" },
+  chipText: { fontSize: 12, color: "#33475B", fontWeight: "600" },
+  chipTextActive: { color: "#FFFFFF" },
+  sectionTitle: { fontSize: 16, fontWeight: "700", color: "#0F2537", marginVertical: 10 },
+  emptyText: { color: "#6B7C8D", textAlign: "center", marginVertical: 20 },
+  errorBox: { backgroundColor: "#FDECEC", padding: 14, borderRadius: 10, marginTop: 12 },
+  errorText: { color: "#B42318", fontSize: 13 },
+  card: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    padding: 15,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: "#E1E8EE",
+  },
+  cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
+  venueName: { fontSize: 16, fontWeight: "700", color: "#0F2537" },
+  venueMeta: { fontSize: 12, color: "#6B7C8D", marginTop: 2 },
+  priceBadge: { backgroundColor: "#E6F4F1", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
+  priceText: { color: "#0F5E53", fontWeight: "700", fontSize: 13 },
+  badgesRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
+  tierBadge: { backgroundColor: "#EEF2FF", paddingHorizontal: 9, paddingVertical: 4, borderRadius: 6 },
+  tierText: { fontSize: 11, color: "#3730A3", fontWeight: "600" },
+  memberBadge: { backgroundColor: "#FEF3C7", paddingHorizontal: 9, paddingVertical: 4, borderRadius: 6 },
+  memberText: { fontSize: 11, color: "#92400E", fontWeight: "600" },
+  timesGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  timePill: {
+    backgroundColor: "#F0F4F8",
+    borderWidth: 1,
+    borderColor: "#D6E0E8",
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 8,
+  },
+  timePillText: { fontSize: 12, color: "#0F2537", fontWeight: "700" },
+  cardFooter: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: "#F0F4F8",
+  },
+  syncText: { fontSize: 11, color: "#829AB1" },
+  bookBtn: { backgroundColor: "#0F2537", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8 },
+  bookBtnText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
+  dirCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#E1E8EE",
+  },
+  dirName: { fontSize: 14, fontWeight: "700", color: "#0F2537" },
+  dirBtn: { borderWidth: 1, borderColor: "#1C6E7D", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6 },
+  dirBtnText: { color: "#1C6E7D", fontSize: 12, fontWeight: "700" },
+});
